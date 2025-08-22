@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Problem-Solving Lesson</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* --- Base Styles & Variables --- */
+    :root{
+      --shadow: 0 4px 12px rgba(0,0,0,.12);
+      --radius: 14px;
+      --primary: #1f4e79;
+      --secondary: #4a7eac;
+      --bg: #f9f8f9;
+      --ink: #222;
+      --muted: #555;
+      --accent: #f5cd6f;
+      --light-gray: #e5e7eb;
+    }
+    html,body{margin:0; scroll-behavior: smooth;}
+    body{font-family:"Segoe UI", Arial, sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+    
+    /* --- Header & Footer --- */
+    header{background:var(--primary);color:#fff;text-align:center;padding:2rem 1rem 1.6rem;border-bottom:6px solid var(--accent)}
+    header h1{margin:0;font-size:clamp(1.8rem,3vw,2.4rem)}
+    header p{margin:.5rem 0 0;opacity:.95}
+    footer{text-align:center;font-size:.95rem;color:#444;padding:2rem 1rem 2.2rem; margin-top: 1rem;}
+
+    /* --- Layout & Sections --- */
+    .wrap{max-width:960px;margin:auto;padding:1rem 1rem 1.5rem} /* Reduced top/bottom padding */
+    .section{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin:1rem 0;padding:1.5rem 1.75rem;border:1px solid var(--light-gray)} /* Reduced margin */
+    .section h2{margin:.2rem 0 1rem;color:var(--primary);font-size:1.6rem; border-bottom: 2px solid var(--light-gray); padding-bottom: 0.5rem;}
+    .section h3{margin:1.2rem 0 0.5rem; color: var(--secondary); font-size: 1.4rem;}
+    
+    /* --- Video Section Styles --- */
+    .meta{color:var(--muted);font-style:italic;margin:.2rem 0 .8rem}
+    .video-wrap{border-radius:var(--radius);background:#0f172a;overflow:hidden}
+    .video-frame{position:relative;width:100%;height:0;padding-top:56.25%;background:#000}
+    video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;border:0}
+    video::cue{font-family:"Segoe UI", Arial, sans-serif;font-size:clamp(13px,1.6vw,16px);line-height:1.35;color:#fff;background:rgba(0,0,0,.55);text-shadow:0 2px 3px rgba(0,0,0,.6);padding:.2em .5em;border-radius:6px}
+
+    /* --- Infographic Card Styles --- */
+    .infographic-container {
+      max-width:960px;
+      margin:auto;
+      padding:0; /* Removed padding to fit inside section */
+      display:grid;
+      gap:1rem;
+    }
+    details.card {
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      background:#fff;
+    }
+    summary.card-header {
+      cursor:pointer;
+      padding:.9rem 1rem;
+      font-weight:bold;
+      font-size:1.2rem;
+      color:#fff;
+    }
+    .card-content {padding:1rem 1.4rem;}
+    .card-content h2 {margin-top:0;font-size:1.35rem;}
+    .card-content .when {font-style:italic;margin:.5rem 0 .8rem;color:#444;}
+    .card-content .example {
+      margin-top:.8rem;
+      background:#f6f6f6;
+      border-left:6px solid rgba(0,0,0,.3);
+      padding:.7rem 1rem;
+      border-radius:8px;
+    }
+    .card-content svg {display:block;margin:1rem auto 0;max-width:260px;height:auto;}
+    .c1 summary{background:#1f4e79;} .c1 .card-content h2{color:#1f4e79;}
+    .c2 summary{background:#97759b;} .c2 .card-content h2{color:#97759b;}
+    .c3 summary{background:#819ca5;} .c3 .card-content h2{color:#819ca5;}
+    .c4 summary{background:#c8a692;} .c4 .card-content h2{color:#c8a692;}
+    .c5 summary{background:#f5cd6f;color:#3b2b00;} .c5 .card-content h2{color:#f5cd6f;}
+
+    /* --- Problem Scenario Block --- */
+    .problem-scenario {
+        background-color: #fff3cd;
+        border-left: 6px solid #ffeeba;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        margin: 1rem 0;
+    }
+    .problem-scenario p {
+        margin: 0;
+        font-size: 1.1rem;
+        font-style: italic;
+        color: #856404;
+    }
+
+    /* --- Tab System for Groups --- */
+    .tabs-container {
+        display: flex;
+        flex-wrap: wrap;
+        border-bottom: 2px solid #d1d5db;
+        margin-bottom: 0;
+    }
+    .tab-button {
+        padding: 10px 20px;
+        cursor: pointer;
+        border: 2px solid #d1d5db;
+        border-bottom: none;
+        background-color: #f3f4f6;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--muted);
+        transition: all 0.3s ease;
+        border-radius: 8px 8px 0 0;
+        margin-right: 4px;
+        position: relative;
+        bottom: -2px;
+    }
+    .tab-button:hover {
+        background-color: #e5e7eb;
+        color: var(--primary);
+    }
+    .tab-button.active {
+        color: var(--primary);
+        background-color: #fff;
+        border-bottom-color: #fff;
+    }
+    .tab-content {
+        display: none;
+        animation: fadeIn 0.5s;
+        border: 2px solid #d1d5db;
+        border-top: none;
+        padding: 1.5rem;
+        border-radius: 0 0 var(--radius) var(--radius);
+    }
+    .tab-content.active {
+        display: block;
+    }
+    .tab-content ol { padding-left: 20px; }
+    .tab-content li { margin-bottom: 0.75rem; line-height: 1.5; }
+    #tab-placeholder {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--muted);
+        border: 2px dashed var(--light-gray);
+        border-radius: var(--radius);
+    }
+    
+    /* --- Method Theory Section inside Tabs --- */
+    .method-theory {
+        background: #f6f6f6;
+        border-left: 6px solid var(--secondary);
+        padding: 0.8rem 1.2rem;
+        border-radius: 8px;
+        margin: 1.5rem 0;
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .method-theory .description { flex: 2; min-width: 250px; }
+    .method-theory .diagram { flex: 1; min-width: 200px; text-align: center; }
+    .method-theory h4 { margin-top: 0; font-size: 1.25rem; color: var(--primary); }
+    .method-theory p { margin: 0.2rem 0; }
+    .method-theory .when { font-style: italic; color: var(--muted); font-size: 0.9rem; }
+    .method-theory svg { display:block; margin:0 auto; max-width:260px; height:auto; }
+
+    /* --- Buttons & Modals --- */
+    .button-tray { display: flex; gap: 1rem; justify-content: center; margin: 2rem 0; }
+    .btn {
+        padding: 12px 25px; border: none; border-radius: 8px; font-size: 1rem;
+        font-weight: 600; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+    .btn-vocab { background-color: var(--secondary); color: white; }
+    .btn-eval { background-color: var(--accent); color: var(--ink); }
+    .btn-exit-ticket { background-color: #28a745; color: white; margin-top: 1.5rem; }
+    .modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.6); display: none; justify-content: center;
+        align-items: center; z-index: 1000; padding: 1rem;
+    }
+    .modal-content {
+        background-color: white; padding: 2rem; border-radius: var(--radius);
+        max-width: 700px; width: 100%; box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        position: relative; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-close {
+        position: absolute; top: 15px; right: 15px; background: none; border: none;
+        font-size: 1.8rem; cursor: pointer; color: var(--muted);
+    }
+    .modal-overlay.active { display: flex; }
+
+    /* --- Evaluation & Exit Ticket Form --- */
+    .form-group { margin-bottom: 1.5rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+    input[type="text"], textarea {
+        width: 100%; padding: 8px; border: 1px solid #ccc;
+        border-radius: 6px; box-sizing: border-box;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .likert-scale {
+        display: flex; justify-content: space-between; list-style: none;
+        padding: 0; margin: 0; flex-wrap: wrap;
+    }
+    .likert-scale li { text-align: center; flex: 1; min-width: 100px; }
+    .likert-scale input[type="radio"] { display: block; margin: 5px auto; }
+    
+    /* --- Lesson Plan Card --- */
+    .lesson-plan-card {
+        background-color: #f0f8ff; border: 2px dashed var(--secondary);
+        text-align: center; padding: 1.5rem; border-radius: var(--radius);
+        cursor: pointer; transition: background-color 0.3s ease;
+    }
+    .lesson-plan-card:hover { background-color: #e6f2ff; }
+    .lesson-plan-card h3 { margin: 0; color: var(--primary); }
+    #lesson-plan-content h4 {
+        color: var(--primary); font-size: 1.2rem; border-bottom: 1px solid var(--light-gray);
+        padding-bottom: 0.3rem; margin-top: 1.5rem;
+    }
+     #lesson-plan-content ul { padding-left: 20px; }
+     #lesson-plan-content li { margin-bottom: 0.5rem; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Problem-Solving</h1>
+  <p>Devised by Panagiotis Domvros, English & Drama Teacher</p>
+</header>
+
+<!-- ====== PART 1: From lesson-index.html ====== -->
+<main class="wrap">
+  <section class="section" id="intro">
+    <h2>🎬 Intro: Watch the video and study the infographic that follows</h2>
+    <p class="meta">A short introduction to the importance of problem-solving (Brian Tracy, <a href="https://youtu.be/s1lt6pwIF1o?feature=shared" target="_blank">here</a>).</p>
+    <div class="video-wrap">
+      <div class="video-frame">
+        <video id="video" controls preload="metadata" playsinline>
+          <source src="video.mp4" type="video/mp4" />
+          <track kind="subtitles" srclang="en" label="English (UK)" default src="data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00%3A00.000%20--%3E%2000%3A00%3A02.000%0Aone%20of%20the%20most%20important%20skills%20or%0A%0A00%3A00%3A02.000%20--%3E%2000%3A00%3A04.000%0Aqualities%20of%20leaders%20and%20effective%0A%0A00%3A00%3A04.000%20--%3E%2000%3A00%3A07.000%0Apeople%20in%20every%20area%20is%20the%20ability%20to%0A%0A00%3A00%3A07.000%20--%3E%2000%3A00%3A10.000%0Asolve%20problems%20and%20make%20good%20decisions%0A%0A00%3A00%3A10.000%20--%3E%2000%3A00%3A13.000%0Athat%20lead%20to%20more%20and%20better%20results%20all%0A%0A00%3A00%3A13.000%20--%3E%2000%3A00%3A15.000%0Aof%20life%20is%20a%20series%20of%20problems%20to%20be%0A%0A00%3A00%3A15.000%20--%3E%2000%3A00%3A18.000%0Asolved%20and%20difficulties%20to%20be%20overcome%0A%0A00%3A00%3A18.000%20--%3E%2000%3A00%3A20.000%0Ayour%20ability%20to%20solve%20the%20problems%20you%0A%0A00%3A00%3A20.000%20--%3E%2000%3A00%3A23.000%0Ameet%20at%20your%20level%20is%20essential%20to%20your%0A%0A00%3A00%3A23.000%20--%3E%2000%3A00%3A26.000%0Abeing%20paid%20more%20and%20promoted%20faster%0A%0A00%3A00%3A26.000%20--%3E%2000%3A00%3A29.000%0Asuccess%20is%20the%20ability%20to%20solve%20problems%0A%0A00%3A00%3A29.000%20--%3E%2000%3A00%3A31.000%0Afor%20Ely%20effective%20problem%20solving%20and%0A%0A00%3A00%3A31.000%20--%3E%2000%3A00%3A34.000%0Adecision-making%20are%20learnable%20skills%0A%0A00%3A00%3A34.000%20--%3E%2000%3A00%3A36.000%0Athat%20you%20can%20develop%20with%20practice%20and%0A%0A00%3A00%3A36.000%20--%3E%2000%3A00%3A38.000%0Aby%20learning%20how%20to%20tap%20into%20the%0A%0A00%3A00%3A38.000%20--%3E%2000%3A00%3A40.000%0Aincredible%20powers%20of%20your%0A%0A00%3A00%3A40.000%20--%3E%2000%3A00%3A43.000%0Amind%20here%27s%20a%20seven-step%20method%20that%20you%0A%0A00%3A00%3A43.000%20--%3E%2000%3A00%3A45.000%0Acan%20use%20for%20the%20rest%20of%20your%20career%20to%0A%0A00%3A00%3A45.000%20--%3E%2000%3A00%3A48.000%0Adeal%20effectively%20with%20any%20problem%20that%0A%0A00%3A00%3A48.000%20--%3E%2000%3A00%3A50.000%0Acomes%20along%20it%27s%20like%20a%20recipe%20that%20you%0A%0A00%3A00%3A50.000%20--%3E%2000%3A00%3A52.000%0Acan%20use%20in%20the%20kitchen%20that%20will%20bring%0A%0A00%3A00%3A52.000%20--%3E%2000%3A00%3A55.000%0Ayou%20an%20excellent%20dish%20every%20single%20time%0A">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="wrap">
+  <section class="section">
+    <h2>Infographic</h2>
+    <div class="infographic-container">
+      <!-- Method 1 -->
+      <details class="card c1">
+        <summary class="card-header">Method 1: Pre-Mortem 🔮</summary>
+        <div class="card-content">
+          <h2>Imagine failure before it happens</h2>
+          <p class="when">When to use it: Starting a project, preparing for exams, planning an event.</p>
+          <p>Picture your plan going wrong. List reasons and plan safeguards to avoid them.</p>
+          <div class="example"><strong>Example:</strong> Before a group project, predict problems (late work, poor communication, tech issues) and create fixes in advance.</div>
+          <svg viewBox="0 0 200 140"><rect width="200" height="140" rx="12" fill="#f9f8f9" stroke="#1f4e79"/><line x1="100" y1="0" x2="100" y2="140" stroke="#1f4e79"/><line x1="0" y1="70" x2="200" y2="70" stroke="#1f4e79"/><text x="20" y="30" font-size="12">Accept</text><text x="130" y="30" font-size="12">Reduce</text><text x="20" y="120" font-size="12">Share</text><text x="130" y="120" font-size="12">Avoid</text></svg>
+        </div>
+      </details>
+      <!-- Method 2 -->
+      <details class="card c2">
+        <summary class="card-header">Method 2: The 5 Whys ❓</summary>
+        <div class="card-content">
+          <h2>Ask “Why?” until you find the root cause</h2>
+          <p class="when">When to use it: If you face repeated problems, poor results, or confusion about what’s really wrong.</p>
+          <p>Surface issues are symptoms. Keep asking until the true reason is uncovered.</p>
+          <div class="example"><strong>Example:</strong> I got a poor mark. Why? → Didn’t revise. Why? → Left it late. Why? → On phone at night. Root cause = poor study routine.</div>
+          <svg viewBox="0 0 220 140"><rect width="220" height="140" rx="12" fill="#f9f8f9" stroke="#97759b"/><circle cx="30" cy="30" r="14" fill="#f5cd6f"/><text x="26" y="34">1</text><circle cx="70" cy="55" r="14" fill="#c8a692"/><text x="66" y="59">2</text><circle cx="110" cy="80" r="14" fill="#819ca5"/><text x="106" y="84" fill="white">3</text><circle cx="150" cy="105" r="14" fill="#97759b"/><text x="146" y="109" fill="white">4</text><circle cx="190" cy="125" r="14" fill="#754649"/><text x="186" y="129" fill="white">5</text></svg>
+        </div>
+      </details>
+      <!-- Method 3 -->
+      <details class="card c3">
+        <summary class="card-header">Method 3: Decision Tree 🌳</summary>
+        <div class="card-content">
+          <h2>Map out choices and outcomes</h2>
+          <p class="when">When to use it: Choosing between activities, subjects, or future options.</p>
+          <p>Draw each option with possible results and risks to see which makes the most sense.</p>
+          <div class="example"><strong>Example:</strong> Should I study tonight or go to football practice? Draw branches to compare outcomes.</div>
+          <svg viewBox="0 0 200 140"><rect width="200" height="140" rx="12" fill="#f9f8f9" stroke="#819ca5"/><line x1="40" y1="70" x2="100" y2="40" stroke="#819ca5" stroke-width="2"/><line x1="40" y1="70" x2="100" y2="100" stroke="#819ca5" stroke-width="2"/><circle cx="40" cy="70" r="10" fill="#97759b"/><circle cx="100" cy="40" r="10" fill="#f5cd6f"/><circle cx="100" cy="100" r="10" fill="#c8a692"/></svg>
+        </div>
+      </details>
+      <!-- Method 4 -->
+      <details class="card c4">
+        <summary class="card-header">Method 4: Rapid SWOT 💡</summary>
+        <div class="card-content">
+          <h2>Check Strengths, Weaknesses, Opportunities, Threats</h2>
+          <p class="when">When to use it: Deciding on new opportunities, like joining clubs, applying for jobs or courses.</p>
+          <p>Quickly see the positives and negatives before making a choice.</p>
+          <div class="example"><strong>Example:</strong> Thinking about a summer programme: Strengths = good grades; Weaknesses = shy; Opportunities = new skills; Threats = costs.</div>
+          <svg viewBox="0 0 200 140"><rect width="200" height="140" rx="12" fill="#eee8e2" stroke="#c8a692"/><line x1="100" y1="0" x2="100" y2="140" stroke="#c8a692"/><line x1="0" y1="70" x2="200" y2="70" stroke="#c8a692"/><text x="20" y="30" font-size="12">Strengths</text><text x="120" y="30" font-size="12">Opportunities</text><text x="20" y="110" font-size="12">Weaknesses</text><text x="120" y="110" font-size="12">Threats</text></svg>
+        </div>
+      </details>
+      <!-- Method 5 -->
+      <details class="card c5">
+        <summary class="card-header">Method 5: Impact vs Effort ⚖️</summary>
+        <div class="card-content">
+          <h2>Prioritise tasks by impact and effort</h2>
+          <p class="when">When to use it: Too many tasks, little time, need to decide what matters most.</p>
+          <p>Do quick wins first, plan big projects, and avoid time-wasters.</p>
+          <div class="example"><strong>Example:</strong> Homework: Quick Win = small worksheet; Big Bet = big essay; Low Value = optional sheet; Time Waster = tidying notes.</div>
+          <svg viewBox="0 0 200 140"><rect width="200" height="140" rx="12" fill="#f9f8f9" stroke="#f5cd6f"/><line x1="100" y1="0" x2="100" y2="140" stroke="#f5cd6f"/><line x1="0" y1="70" x2="200" y2="70" stroke="#f5cd6f"/><text x="15" y="30" font-size="11">Quick Wins ✅</text><text x="115" y="30" font-size="11">Big Bets 🚀</text><text x="15" y="120" font-size="11">Low Value 🙃</text><text x="115" y="120" font-size="11">Time Wasters ⏳</text></svg>
+        </div>
+      </details>
+    </div>
+  </section>
+</div>
+
+<!-- ====== PART 2: From index.html ====== -->
+<div class="wrap">
+  <!-- Section for the main problem scenario -->
+  <section class="section" id="problem">
+    <h2>The Challenge (Sessions 1,2, Outro)</h2>
+    <div class="problem-scenario">
+        <p>“Your class has a group project due in two weeks. Some classmates aren’t contributing, deadlines are slipping, and you’re worried the final grade will suffer.”</p>
+    </div>
+    <p>Your task is to use the problem-solving method assigned to your group to analyze this situation and propose a solution. Follow the instructions in your group's tab below.</p>
+  </section>
+  
+  <!-- Section with tabs for each group -->
+  <section class="section" id="group-work">
+    <h2>Group Instructions</h2>
+    <div class="tabs-container">
+        <button class="tab-button" onclick="openTab(event, 'group1')">Group 1: Pre-Mortem</button>
+        <button class="tab-button" onclick="openTab(event, 'group2')">Group 2: The 5 Whys</button>
+        <button class="tab-button" onclick="openTab(event, 'group3')">Group 3: Decision Tree</button>
+        <button class="tab-button" onclick="openTab(event, 'group4')">Group 4: Rapid SWOT</button>
+        <button class="tab-button" onclick="openTab(event, 'group5')">Group 5: Impact vs. Effort</button>
+    </div>
+
+    <!-- Placeholder shown when no tab is selected -->
+    <div id="tab-placeholder">
+        <h3>Please select your group's tab to view your instructions.</h3>
+    </div>
+
+    <!-- Content for Group 1 -->
+    <div id="group1" class="tab-content">
+        <h3>Method: Pre-Mortem Analysis</h3>
+        <div class="method-theory">
+            <div class="description">
+                <h4>Imagine failure before it happens</h4>
+                <p class="when">When to use it: Starting a project, preparing for exams, planning an event.</p>
+                <p>Picture your plan going wrong. List reasons and plan safeguards to avoid them.</p>
+            </div>
+            <div class="diagram">
+                <svg viewBox="0 0 200 140"><rect width="200" height="140" rx="12" fill="#f9f8f9" stroke="#1f4e79"/><line x1="100" y1="0" x2="100" y2="140" stroke="#1f4e79"/><line x1="0" y1="70" x2="200" y2="70" stroke="#1f4e79"/><text x="20" y="30" font-size="12">Accept</text><text x="130" y="30" font-size="12">Reduce</text><text x="20" y="120" font-size="12">Share</text><text x="130" y="120" font-size="12">Avoid</text></svg>
+            </div>
+        </div>
+        <h4>Instructions:</h4>
+        <ol>
+            <li><strong>Imagine Failure:</strong> Fast forward two weeks. Imagine the project has completely failed. It got a terrible grade.</li>
+            <li><strong>List Reasons:</strong> As a group, brainstorm all the possible reasons why it might have failed. Don't hold back!</li>
+            <li><strong>Suggest Prevention Strategies:</strong> For each major reason for failure you listed, come up with a concrete action you can take *right now* to prevent it from happening.</li>
+            <li><strong>Prepare Your Presentation:</strong> Summarize the top 3 risks you identified and the strategies you created to prevent them.</li>
+        </ol>
+        <button class="btn btn-exit-ticket" onclick="openModal('exit-ticket-modal')">✍️ Exit Ticket</button>
+    </div>
+
+    <!-- Content for Group 2 -->
+    <div id="group2" class="tab-content">
+        <h3>Method: The 5 Whys</h3>
+        <div class="method-theory">
+            <div class="description">
+                <h4>Ask “Why?” until you find the root cause</h4>
+                <p class="when">When to use it: If you face repeated problems, poor results, or confusion about what’s really wrong.</p>
+                <p>Surface issues are symptoms. Keep asking until the true reason is uncovered.</p>
+            </div>
+            <div class="diagram">
+                 <svg viewBox="0 0 220 140"><rect width="220" height="140" rx="12" fill="#f9f8f9" stroke="#97759b"/><circle cx="30" cy="30" r="14" fill="#f5cd6f"/><text x="26" y="34">1</text><circle cx="70" cy="55" r="14" fill="#c8a692"/><text x="66" y="59">2</text><circle cx="110" cy="80" r="14" fill="#819ca5"/><text x="106" y="84" fill="white">3</text><circle cx="150" cy="105" r="14" fill="#97759b"/><text x="146" y="109" fill="white">4</text><circle cx="190" cy="125" r="14" fill="#754649"/><text x="186" y="129" fill="white">5</text></svg>
+            </div>
+        </div>
+        <h4>Instructions:</h4>
+        <ol>
+            <li><strong>Start with the Problem:</strong> Write down the core problem: "Our project is at risk of failing."</li>
+            <li><strong>Ask "Why?" the First Time:</strong> Ask, "Why is our project at risk of failing?" Write down the answer.</li>
+            <li><strong>Ask "Why?" Again:</strong> Take that answer and ask "Why?" again.</li>
+            <li><strong>Repeat Five Times:</strong> Continue this process, asking "Why?" about each new answer, until you have asked it five times. This should lead you to a root cause.</li>
+            <li><strong>Find a Solution & Prepare:</strong> Once you've identified the root cause, brainstorm a solution that directly addresses it. Prepare to present your chain of "Whys," your final root cause, and your proposed solution.</li>
+        </ol>
+        <button class="btn btn-exit-ticket" onclick="openModal('exit-ticket-modal')">✍️ Exit Ticket</button>
+    </div>
+
+    <!-- Content for Group 3 -->
+    <div id="group3" class="tab-content">
+        <h3>Method: Decision Tree Analysis</h3>
+        <div class="method-theory">
+            <div class="description">
+                <h4>Map out choices and outcomes</h4>
+                <p class="when">When to use it: Choosing between activities, subjects, or future options.</p>
+                <p>Draw each option with possible results and risks to see which makes the most sense.</p>
+            </div>
+            <div class="diagram">
+                <svg viewBox="0 0 200 140"><rect width="200" height="140" rx="12" fill="#f9f8f9" stroke="#819ca5"/><line x1="40" y1="70" x2="100" y2="40" stroke="#819ca5" stroke-width="2"/><line x1="40" y1="70" x2="100" y2="100" stroke="#819ca5" stroke-width="2"/><circle cx="40" cy="70" r="10" fill="#97759b"/><circle cx="100" cy="40" r="10" fill="#f5cd6f"/><circle cx="100" cy="100" r="10" fill="#c8a692"/></svg>
+            </div>
+        </div>
+        <h4>Instructions:</h4>
+        <ol>
+            <li><strong>Identify a Key Decision:</strong> Start by defining a clear choice you need to make. For example: "Should we talk to the teacher about the problem OR try to solve it ourselves first?"</li>
+            <li><strong>Draw the Branches:</strong> Draw two main branches from your starting decision, one for each option.</li>
+            <li><strong>Map Outcomes:</strong> For each branch, list the possible positive and negative outcomes.</li>
+            <li><strong>Analyze and Choose:</strong> Look at the potential outcomes for each branch. As a group, decide which path has the best chance of leading to a successful project.</li>
+            <li><strong>Prepare Your Presentation:</strong> Show your decision tree and explain why you chose one path over the other based on the possible outcomes.</li>
+        </ol>
+        <button class="btn btn-exit-ticket" onclick="openModal('exit-ticket-modal')">✍️ Exit Ticket</button>
+    </div>
+    
+    <!-- Content for Group 4 -->
+    <div id="group4" class="tab-content">
+        <h3>Method: Rapid SWOT Analysis</h3>
+        <div class="method-theory">
+            <div class="description">
+                <h4>Check Strengths, Weaknesses, Opportunities, Threats</h4>
+                <p class="when">When to use it: Deciding on new opportunities, like joining clubs, applying for jobs or courses.</p>
+                <p>Quickly see the positives and negatives before making a choice.</p>
+            </div>
+            <div class="diagram">
+                <svg viewBox="0 0 200 140"><rect width="200" height="140" rx="12" fill="#eee8e2" stroke="#c8a692"/><line x1="100" y1="0" x2="100" y2="140" stroke="#c8a692"/><line x1="0" y1="70" x2="200" y2="70" stroke="#c8a692"/><text x="20" y="30" font-size="12">Strengths</text><text x="120" y="30" font-size="12">Opportunities</text><text x="20" y="110" font-size="12">Weaknesses</text><text x="120" y="110" font-size="12">Threats</text></svg>
+            </div>
+        </div>
+        <h4>Instructions:</h4>
+        <ol>
+            <li><strong>Strengths:</strong> What is going well right now? What are your group's advantages?</li>
+            <li><strong>Weaknesses:</strong> What is holding you back? What are the internal problems?</li>
+            <li><strong>Opportunities:</strong> What could you do to turn things around?</li>
+            <li><strong>Threats:</strong> What are the risks ahead if you don't change course?</li>
+            <li><strong>Prepare Your Presentation:</strong> Present your SWOT analysis and propose a plan of action that uses your Strengths to take advantage of Opportunities and minimize your Weaknesses and Threats.</li>
+        </ol>
+        <button class="btn btn-exit-ticket" onclick="openModal('exit-ticket-modal')">✍️ Exit Ticket</button>
+    </div>
+
+    <!-- Content for Group 5 -->
+    <div id="group5" class="tab-content">
+        <h3>Method: Impact vs. Effort Matrix</h3>
+        <div class="method-theory">
+            <div class="description">
+                <h4>Prioritise tasks by impact and effort</h4>
+                <p class="when">When to use it: Too many tasks, little time, need to decide what matters most.</p>
+                <p>Do quick wins first, plan big projects, and avoid time-wasters.</p>
+            </div>
+            <div class="diagram">
+                <svg viewBox="0 0 200 140"><rect width="200" height="140" rx="12" fill="#f9f8f9" stroke="#f5cd6f"/><line x1="100" y1="0" x2="100" y2="140" stroke="#f5cd6f"/><line x1="0" y1="70" x2="200" y2="70" stroke="#f5cd6f"/><text x="15" y="30" font-size="11">Quick Wins ✅</text><text x="115" y="30" font-size="11">Big Bets 🚀</text><text x="15" y="120" font-size="11">Low Value 🙃</text><text x="115" y="120" font-size="11">Time Wasters ⏳</text></svg>
+            </div>
+        </div>
+        <h4>Instructions:</h4>
+        <ol>
+            <li><strong>Brainstorm Actions:</strong> List all possible actions your group could take to fix the problem.</li>
+            <li><strong>Draw the Matrix:</strong> Create a 2x2 grid. Label the vertical axis "Impact" (Low to High) and the horizontal axis "Effort" (Low to High).</li>
+            <li><strong>Place Actions on the Grid:</strong> Discuss each action and place it in the appropriate quadrant.</li>
+            <li><strong>Prioritize and Decide:</strong> Focus on the "High Impact" actions. Prioritize the "Quick Wins" (Low Effort, High Impact) first. Then, make a plan for the "Major Projects" (High Effort, High Impact).</li>
+            <li><strong>Prepare Your Presentation:</strong> Show your matrix, and explain which actions you will prioritize and why.</li>
+        </ol>
+        <button class="btn btn-exit-ticket" onclick="openModal('exit-ticket-modal')">✍️ Exit Ticket</button>
+    </div>
+  </section>
+
+  <!-- Lesson Plan Section -->
+  <section class="section" id="lesson-plan-section">
+      <div class="lesson-plan-card" onclick="showPasswordPrompt()">
+          <h3>🔒 The Lesson Plan (Teacher Access)</h3>
+      </div>
+  </section>
+
+  <!-- Buttons for Vocabulary and Evaluation -->
+  <div class="button-tray">
+    <button class="btn btn-vocab" onclick="openModal('vocab-modal')">📚 Vocabulary</button>
+    <button class="btn btn-eval" onclick="openModal('eval-modal')">📝 Final Evaluation</button>
+  </div>
+</div>
+
+<!-- ====== MODALS & FOOTER ====== -->
+<footer>
+  ✨✍️ Devised by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨
+</footer>
+
+<!-- Vocabulary Modal -->
+<div id="vocab-modal" class="modal-overlay" onclick="closeModal('vocab-modal')">
+    <div class="modal-content" onclick="event.stopPropagation();">
+        <button class="modal-close" onclick="closeModal('vocab-modal')">&times;</button>
+        <h2>Helpful Vocabulary</h2>
+        <h3>Process & Analysis Words</h3>
+        <ul>
+            <li><strong>Analyze:</strong> To examine something in detail.</li>
+            <li><strong>Identify:</strong> To point out or recognize.</li>
+            <li><strong>Brainstorm:</strong> To generate many ideas quickly.</li>
+            <li><strong>Prioritize:</strong> To decide the order of importance.</li>
+            <li><strong>Evaluate:</strong> To judge the value or condition of something.</li>
+            <li><strong>Root Cause:</strong> The fundamental reason for a problem.</li>
+            <li><strong>Consequence / Outcome:</strong> The result of an action.</li>
+            <li><strong>Strategy:</strong> A plan of action to achieve a goal.</li>
+            <li><strong>Mitigate:</strong> To make something less severe or painful.</li>
+        </ul>
+        <h3>Presentation Phrases</h3>
+        <ul>
+            <li>"To begin with, we analyzed the problem by..."</li>
+            <li>"Firstly, we identified the main issue as..."</li>
+            <li>"Our group brainstormed several potential solutions."</li>
+            <li>"After evaluating the options, we decided that..."</li>
+            <li>"The root cause of the problem appears to be..."</li>
+            <li>"In conclusion, our proposed strategy is..."</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Evaluation Modal -->
+<div id="eval-modal" class="modal-overlay" onclick="closeModal('eval-modal')">
+    <div class="modal-content" onclick="event.stopPropagation();">
+        <button class="modal-close" onclick="closeModal('eval-modal')">&times;</button>
+        <h2>Lesson & Group Work Evaluation</h2>
+        <p>Please reflect on the lesson and your experience working in a group.</p>
+        <form id="evaluation-form">
+            <div class="form-group">
+                <label for="group-number">Our Group Number / Method:</label>
+                <input type="text" id="group-number" name="group-number" placeholder="e.g., Group 3 / Decision Tree">
+            </div>
+            
+            <div class="form-group">
+                <label id="q1-label">1. The problem-solving method our group used was easy to understand.</label>
+                <ul class="likert-scale">
+                    <li><label><input type="radio" name="q1" value="1">Strongly Disagree</label></li>
+                    <li><label><input type="radio" name="q1" value="2">Disagree</label></li>
+                    <li><label><input type="radio" name="q1" value="3">Neutral</label></li>
+                    <li><label><input type="radio" name="q1" value="4">Agree</label></li>
+                    <li><label><input type="radio" name="q1" value="5">Strongly Agree</label></li>
+                </ul>
+            </div>
+            
+            <div class="form-group">
+                <label id="q2-label">2. I feel more confident about solving problems after this lesson.</label>
+                <ul class="likert-scale">
+                    <li><label><input type="radio" name="q2" value="1">Strongly Disagree</label></li>
+                    <li><label><input type="radio" name="q2" value="2">Disagree</label></li>
+                    <li><label><input type="radio" name="q2" value="3">Neutral</label></li>
+                    <li><label><input type="radio" name="q2" value="4">Agree</label></li>
+                    <li><label><input type="radio" name="q2" value="5">Strongly Agree</label></li>
+                </ul>
+            </div>
+            
+            <div class="form-group">
+                <label id="q3-label">3. Everyone in my group had a chance to contribute their ideas.</label>
+                <ul class="likert-scale">
+                    <li><label><input type="radio" name="q3" value="1">Strongly Disagree</label></li>
+                    <li><label><input type="radio" name="q3" value="2">Disagree</label></li>
+                    <li><label><input type="radio" name="q3" value="3">Neutral</label></li>
+                    <li><label><input type="radio" name="q3" value="4">Agree</label></li>
+                    <li><label><input type="radio" name="q3" value="5">Strongly Agree</label></li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label id="q4-label">4. The instructions for our task on this page were clear.</label>
+                <ul class="likert-scale">
+                    <li><label><input type="radio" name="q4" value="1">Strongly Disagree</label></li>
+                    <li><label><input type="radio" name="q4" value="2">Disagree</label></li>
+                    <li><label><input type="radio" name="q4" value="3">Neutral</label></li>
+                    <li><label><input type="radio" name="q4" value="4">Agree</label></li>
+                    <li><label><input type="radio" name="q4" value="5">Strongly Agree</label></li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label id="q5-label">5. I would use the method I learned today for a real-life problem.</label>
+                <ul class="likert-scale">
+                    <li><label><input type="radio" name="q5" value="1">Strongly Disagree</label></li>
+                    <li><label><input type="radio" name="q5" value="2">Disagree</label></li>
+                    <li><label><input type="radio" name="q5" value="3">Neutral</label></li>
+                    <li><label><input type="radio" name="q5" value="4">Agree</label></li>
+                    <li><label><input type="radio" name="q5" value="5">Strongly Agree</label></li>
+                </ul>
+            </div>
+        </form>
+        <button class="btn btn-primary" onclick="printEvaluation()">🖨️ Print Evaluation</button>
+    </div>
+</div>
+
+<!-- Lesson Plan Modal -->
+<div id="lesson-plan-modal" class="modal-overlay" onclick="closeModal('lesson-plan-modal')">
+    <div class="modal-content" id="lesson-plan-content" onclick="event.stopPropagation();">
+        <button class="modal-close" onclick="closeModal('lesson-plan-modal')">&times;</button>
+        <h2>Lesson Plan: 5 Problem-Solving Methods</h2>
+        
+        <h4>1. Lesson Overview</h4>
+        <ul>
+            <li><strong>Topic:</strong> Exploring Different Ways to Solve Problems</li>
+            <li><strong>Audience:</strong> Secondary students (15–18 years old)</li>
+            <li><strong>Duration:</strong> 90 minutes (2 Sessions)</li>
+            <li><strong>Mode:</strong> Group work + presentations</li>
+        </ul>
+
+        <h4>2. Learning Objectives</h4>
+        <p>Students will be able to:</p>
+        <ul>
+            <li>Describe 5 different structured problem-solving methods.</li>
+            <li>Apply one method in depth to a common problem.</li>
+            <li>Compare results across methods and reflect on which approach feels most useful.</li>
+            <li>Recognize that problems can be approached in more than one valid way.</li>
+        </ul>
+
+        <h4>3. Materials Needed</h4>
+        <ul>
+            <li>Video on dealing with problem solving</li>
+            <li>This web page</li>
+            <li>Whiteboard or projector for final presentations</li>
+        </ul>
+
+        <h4>4. Problem Scenario (for all groups)</h4>
+        <p>“Your class has a group project due in two weeks. Some classmates aren’t contributing, deadlines are slipping, and you’re worried the final grade will suffer.”</p>
+
+        <h4>5. Lesson Outline</h4>
+        <p><strong>A. Intro (10 minutes)</strong></p>
+        <ul>
+            <li>Teacher asks: “How do you usually solve problems when things go wrong?”</li>
+            <li>Introduce today’s challenge: learning 5 structured ways.</li>
+            <li>Divide the class into five groups. Assign each group one method.</li>
+        </ul>
+        <p><strong>B. Group Work (30 minutes)</strong></p>
+        <ul>
+            <li>Each group applies their assigned method to the same problem scenario using this page.</li>
+        </ul>
+        <p><strong>C. Presentations (20 minutes)</strong></p>
+        <ul>
+            <li>Each group presents their method + solution (2–3 minutes each).</li>
+            <li>Teacher/facilitator notes similarities and differences on the board.</li>
+        </ul>
+        <p><strong>D. Reflection (10 minutes)</strong></p>
+        <ul>
+            <li>Ask: “Did different methods lead to different solutions?”</li>
+            <li>Ask: “Which method would you actually use in real life?”</li>
+        </ul>
+        <p><strong>E. Outro (5 minutes)</strong></p>
+        <ul>
+            <li>Teacher summarizes the 5 methods.</li>
+            <li>Highlight: “There’s no single right way — having multiple tools makes you a stronger problem-solver.”</li>
+            <li>Direct students to the "Final Evaluation" button.</li>
+        </ul>
+
+        <h4>6. Assessment</h4>
+        <ul>
+            <li><strong>Formative:</strong> Observe group work and presentations.</li>
+            <li><strong>Exit Ticket:</strong> The final evaluation serves as an exit ticket.</li>
+        </ul>
+
+        <h4>7. Extension/Homework</h4>
+        <ul>
+            <li>Students pick a real problem in their life (school, sports, friendships).</li>
+            <li>Apply one of the five methods and write a short reflection on what they discovered.</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Exit Ticket Modal -->
+<div id="exit-ticket-modal" class="modal-overlay" onclick="closeModal('exit-ticket-modal')">
+    <div class="modal-content" onclick="event.stopPropagation();">
+        <button class="modal-close" onclick="closeModal('exit-ticket-modal')">&times;</button>
+        <h2>Exit Ticket</h2>
+        <div class="form-group">
+            <label for="exit-ticket-text">The method I liked best was… because…</label>
+            <textarea id="exit-ticket-text" name="exit-ticket-text" placeholder="Start writing your reflection here..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="printExitTicket()">🖨️ Print Exit Ticket</button>
+    </div>
+</div>
+
+
+<script>
+    // --- Force captions visible on video ---
+    document.addEventListener('DOMContentLoaded', function(){ 
+      var v=document.getElementById('video'); 
+      if(v && v.textTracks){ for(var i=0;i<v.textTracks.length;i++) v.textTracks[i].mode='showing'; }
+    });
+
+    // --- Tab Functionality ---
+    function openTab(evt, tabName) {
+        document.getElementById('tab-placeholder').style.display = 'none';
+        const tabcontent = document.getElementsByClassName("tab-content");
+        for (let i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+        }
+        const tablinks = document.getElementsByClassName("tab-button");
+        for (let i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" active", "");
+        }
+        document.getElementById(tabName).style.display = "block";
+        evt.currentTarget.className += " active";
+    }
+
+    // --- Modal Functionality ---
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+    
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeModal('vocab-modal');
+            closeModal('eval-modal');
+            closeModal('lesson-plan-modal');
+            closeModal('exit-ticket-modal');
+        }
+    });
+
+    // --- Password Prompt for Lesson Plan ---
+    function showPasswordPrompt() {
+        const password = prompt("Please enter the password to view the lesson plan:", "");
+        if (password === "teacher") {
+            openModal('lesson-plan-modal');
+        } else if (password !== null) {
+            alert("Incorrect password.");
+        }
+    }
+
+    // --- Print Functionality ---
+    function printEvaluation() {
+        const groupName = document.getElementById('group-number').value || 'Not specified';
+        const getSelectedAnswerText = (name) => {
+            const radios = document.getElementsByName(name);
+            for (let i = 0; i < radios.length; i++) {
+                if (radios[i].checked) {
+                    return radios[i].parentElement.textContent.trim();
+                }
+            }
+            return 'No answer';
+        };
+        const answers = {
+            q1: getSelectedAnswerText('q1'),
+            q2: getSelectedAnswerText('q2'),
+            q3: getSelectedAnswerText('q3'),
+            q4: getSelectedAnswerText('q4'),
+            q5: getSelectedAnswerText('q5'),
+        };
+        const questions = {
+            q1: document.getElementById('q1-label').textContent,
+            q2: document.getElementById('q2-label').textContent,
+            q3: document.getElementById('q3-label').textContent,
+            q4: document.getElementById('q4-label').textContent,
+            q5: document.getElementById('q5-label').textContent,
+        };
+        let printContent = `
+            <!DOCTYPE html><html><head><title>Lesson Evaluation</title><style>
+            body { font-family: Arial, sans-serif; line-height: 1.5; color: #333; }
+            h1 { color: #1f4e79; } h2 { border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-top: 2rem;}
+            .question-block { margin-bottom: 1.5rem; } .question-text { font-weight: bold; } .answer-text { margin-left: 1rem; }
+            </style></head><body><h1>Lesson & Group Work Evaluation</h1><h2>Group: ${groupName}</h2>
+            <div class="question-block"><p class="question-text">${questions.q1}</p><p class="answer-text">Answer: ${answers.q1}</p></div>
+            <div class="question-block"><p class="question-text">${questions.q2}</p><p class="answer-text">Answer: ${answers.q2}</p></div>
+            <div class="question-block"><p class="question-text">${questions.q3}</p><p class="answer-text">Answer: ${answers.q3}</p></div>
+            <div class="question-block"><p class="question-text">${questions.q4}</p><p class="answer-text">Answer: ${answers.q4}</p></div>
+            <div class="question-block"><p class="question-text">${questions.q5}</p><p class="answer-text">Answer: ${answers.q5}</p></div>
+            </body></html>`;
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(printContent);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
+    }
+
+    function printExitTicket() {
+        const groupName = document.getElementById('group-number').value || 'Not specified';
+        const exitText = document.getElementById('exit-ticket-text').value || 'No reflection written.';
+        let printContent = `
+            <!DOCTYPE html><html><head><title>Exit Ticket</title><style>
+            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+            h1 { color: #1f4e79; } h2 { font-style: italic; color: #555;}
+            p { white-space: pre-wrap; border-left: 4px solid #ccc; padding-left: 1rem; }
+            </style></head><body><h1>Exit Ticket Reflection</h1><h2>Group: ${groupName}</h2>
+            <p>${exitText}</p>
+            </body></html>`;
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(printContent);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
+    }
+</script>
+
+</body>
+</html>
